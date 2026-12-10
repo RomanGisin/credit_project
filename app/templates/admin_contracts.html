@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Управление кредитными договорами</h2>
+<table class="table table-striped bg-white shadow-sm mt-3">
+    <thead class="table-dark">
+        <tr>
+            <th>Заявка</th>
+            <th>Клиент</th>
+            <th>Сумма / Остаток</th>
+            <th>Статус</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in contracts %}
+        <tr>
+            <td>{{ c.application_number }}</td>
+            <td>{{ c.client_name }}</td>
+            <td>
+                {{ c.requested_amount }} ₽
+                {% if c.status_name == 'Одобрен' %}
+                    <br><small class="text-danger fw-bold">Остаток: {{ c.remaining_debt }} ₽</small>
+                {% endif %}
+            </td>
+            <td>
+                {% if c.status_name == 'На рассмотрении' %}
+                    <span class="badge bg-warning text-dark">На рассмотрении</span>
+                {% elif c.status_name == 'Одобрен' and c.remaining_debt is not none and c.remaining_debt <= 0 %}
+                    <span class="badge bg-success">Выплачен (Закрыт)</span>
+                {% elif c.status_name == 'Одобрен' %}
+                    <span class="badge bg-primary">Одобрен</span>
+                {% elif c.status_name == 'Отклонен' %}
+                    <span class="badge bg-danger">Отклонен</span>
+                {% else %}
+                    <span class="badge bg-secondary">{{ c.status_name }}</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if c.status_name == 'На рассмотрении' %}
+                    <div class="d-flex gap-1">
+                        <form method="POST" action="/admin/approve_contract/{{ c.contract_id }}">
+                            <button type="submit" class="btn btn-sm btn-success">Одобрить</button>
+                        </form>
+                        <form method="POST" action="/admin/reject_contract/{{ c.contract_id }}">
+                            <button type="submit" class="btn btn-sm btn-danger">Отклонить</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <span class="text-muted">—</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

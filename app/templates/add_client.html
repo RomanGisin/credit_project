@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Добавление нового клиента</h2>
+<form method="POST" class="bg-white p-4 shadow-sm rounded">
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <label>Серия паспорта</label>
+            <!-- pattern="\d{4}" разрешает вводить только 4 цифры -->
+            <input type="text" name="passport_series" class="form-control" required pattern="\d{4}" maxlength="4" title="Введите ровно 4 цифры">
+        </div>
+        <div class="col-md-3 mb-3">
+            <label>Номер паспорта</label>
+            <!-- pattern="\d{6}" разрешает только 6 цифр -->
+            <input type="text" name="passport_number" class="form-control" required pattern="\d{6}" maxlength="6" title="Введите ровно 6 цифр">
+        </div>
+        <div class="col-md-6 mb-3">
+            <label>Телефон</label>
+            <!-- Добавили id="phone" для маски -->
+            <input type="text" name="phone" id="phone" class="form-control" required placeholder="+7 (___) ___-__-__">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label>Фамилия</label>
+            <input type="text" name="last_name" class="form-control" required pattern="[А-Яа-яЁёA-Za-z\- ]+" title="Только буквы и дефис">
+        </div>
+        <div class="col-md-4 mb-3">
+            <label>Имя</label>
+            <input type="text" name="first_name" class="form-control" required pattern="[А-Яа-яЁёA-Za-z\- ]+" title="Только буквы и дефис">
+        </div>
+        <div class="col-md-4 mb-3">
+            <label>Отчество</label>
+            <input type="text" name="middle_name" class="form-control" pattern="[А-Яа-яЁёA-Za-z\- ]*" title="Только буквы и дефис">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label>Дата рождения</label>
+            <input type="date" name="birth_date" class="form-control" required>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label>Ежемесячный доход (руб.)</label>
+            <input type="number" step="0.01" min="0" name="monthly_income" class="form-control" required>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a href="/manager/clients" class="btn btn-secondary">Отмена</a>
+</form>
+
+<!-- Подключаем библиотеку IMask для красивого ввода телефона -->
+<script src="https://unpkg.com/imask"></script>
+<script>
+    // Применяем маску к полю с id="phone"
+    var phoneInput = document.getElementById('phone');
+    var maskOptions = {
+        mask: '+{7} (000) 000-00-00'
+    };
+    IMask(phoneInput, maskOptions);
+</script>
+{% endblock %}

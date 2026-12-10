@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">Панель администратора (Полный доступ)</h2>
+
+<!-- 1. Карточки статистики -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Всего клиентов</h5>
+                <h2 class="display-5">{{ stats.total_clients }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Выдано кредитов (руб.)</h5>
+                <h2 class="display-5">{{ "%.2f"|format(stats.total_issued) }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Принято платежей</h5>
+                <h2 class="display-5">{{ stats.total_payments }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Таблицы -->
+<div class="row mb-4">
+    <!-- Таблица клиентов (с кнопкой удаления) -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white">Все клиенты (включая доход)</div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>ФИО</th>
+                            <th>Доход</th>
+                            <th>Телефон</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in clients %}
+                        <tr>
+                            <td>{{ c.last_name }} {{ c.first_name }}</td>
+                            <td class="text-success fw-bold">{{ c.monthly_income }} ₽</td>
+                            <td>{{ c.phone }}</td>
+                            <td>
+                                <!-- Кнопка удаления с подтверждением -->
+                                <form method="POST" action="/admin/delete_client/{{ c.client_id }}" style="display:inline;" onsubmit="return confirm('Вы уверены, что хотите удалить клиента?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center">Клиентов пока нет</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Сводная таблица договоров -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">Сводка по кредитным договорам</div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Номер</th>
+                            <th>Клиент</th>
+                            <th>Сумма / Остаток</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in contracts %}
+                        <tr>
+                            <td>{{ c.application_number }}</td>
+                            <td>{{ c.client_name }}</td>
+                            <td>
+                                {{ c.loan_amount or c.requested_amount }} ₽
+                                {% if c.status_name == 'Одобрен' %}
+                                    <br><small class="text-danger">Остаток: {{ c.remaining_debt }} ₽</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if c.status_name == 'Одобрен' and c.remaining_debt is not none and c.remaining_debt <= 0 %}
+                                    <span class="badge bg-success">Выплачен (Закрыт)</span>
+                                {% elif c.status_name == 'Одобрен' %}
+                                    <span class="badge bg-primary">Одобрен</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ c.status_name }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center">Договоров пока нет</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
