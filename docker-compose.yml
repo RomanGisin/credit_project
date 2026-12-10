@@ -1,0 +1,27 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: credit_db_gisin_a12
+    volumes:
+      # Автоматически применяем наши SQL скрипты при первом запуске
+      - ./sql:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+    environment:
+      - DB_NAME=credit_db_gisin_a12
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_HOST=db  # Обращаемся к контейнеру с базой по имени 'db'
+      - DB_PORT=5432
+      - SECRET_KEY=super_secret_docker_key
