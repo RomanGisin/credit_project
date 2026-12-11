@@ -66,9 +66,7 @@ def logout():
     return redirect(url_for('main.login'))
 
 
-# ==========================================
 # ФУНКЦИОНАЛ МЕНЕДЖЕРА (Используем DB-API и VIEW)
-# ==========================================
 @main.route('/manager/clients')
 @login_required
 def manager_clients():
@@ -186,9 +184,7 @@ def edit_client(client_id):
     return render_template('edit_client.html', client=client)
 
 
-# ==========================================
 # ФУНКЦИОНАЛ АДМИНИСТРАТОРА (Обновление данных)
-# ==========================================
 @main.route('/admin/contracts')
 @login_required
 def admin_contracts():
