@@ -107,9 +107,8 @@ CREATE TABLE payments_gisin_a12 (
 );
 COMMENT ON TABLE payments_gisin_a12 IS 'Платежи по кредитным договорам';
 
--- =========================================================
+
 -- ИНДЕКСЫ (для ускорения поиска по внешним ключам и фильтрам)
--- =========================================================
 CREATE INDEX idx_contracts_client ON contracts_gisin_a12(client_id);
 CREATE INDEX idx_contracts_app_status ON contracts_gisin_a12(application_status_id);
 CREATE INDEX idx_payments_contract ON payments_gisin_a12(contract_id);

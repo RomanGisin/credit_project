@@ -1,9 +1,4 @@
--- =========================================================
--- ФУНКЦИИ
--- =========================================================
-
 -- 1. СКАЛЯРНАЯ ФУНКЦИЯ
--- Считает общую сумму основного долга, выплаченного клиентом по всем его договорам.
 CREATE OR REPLACE FUNCTION fn_get_client_paid_principal_gisin_a12(p_client_id INT)
 RETURNS NUMERIC AS $$
 DECLARE
@@ -21,7 +16,6 @@ $$ LANGUAGE plpgsql;
 COMMENT ON FUNCTION fn_get_client_paid_principal_gisin_a12(INT) IS 'Скалярная функция: возвращает сумму выплаченного основного долга по клиенту';
 
 -- 2. ТАБЛИЧНАЯ ФУНКЦИЯ
--- Возвращает список всех платежей по конкретному клиенту с деталями
 CREATE OR REPLACE FUNCTION fn_get_client_payment_history_gisin_a12(p_client_id INT)
 RETURNS TABLE (
     payment_date DATE,
